@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FEM — Fondo de Empleados</title>
+    <link rel="stylesheet" href="/styles.css?v=20261210-polished-1" />
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="logo-badge">FEM</div>
+            <div>
+                <h1>Fondo de Empleados FEM</h1>
+                <p>Gestión de Afiliados, Préstamos, Nómina y Firma Digital OTP por WhatsApp</p>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="resumen">Resumen y Consultas</button>
+        <button class="tab-btn" data-tab="empleados">Empleados y Cargos</button>
+        <button class="tab-btn" data-tab="fondo">Fondo y Ahorro</button>
+        <button class="tab-btn" data-tab="prestamos">Préstamos y Amortización</button>
+        <button class="tab-btn" data-tab="firmas">Firmas OTP y WhatsApp</button>
+        <button class="tab-btn" data-tab="nomina">Nómina y Reportes</button>
+    </nav>
+
+    <main class="container">
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- TAB 1: RESUMEN Y CONSULTAS 6.2 -->
+        <section id="tab-resumen" class="tab-panel active">
+            <div class="section-header">
+                <h2>Panel General y Consultas</h2>
+                <button class="btn btn-secondary" onclick="cargarResumen(true)">Actualizar Datos</button>
+            </div>
+
+            <div class="kpi-grid" id="kpi-grid"></div>
+
+            <div class="card">
+                <h3>1. Empleados: Total de Cuotas Mensuales y % de Endeudamiento (Límite 50%)</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Documento</th>
+                                <th>Empleado</th>
+                                <th>Salario</th>
+                                <th>Aporte Fondo</th>
+                                <th>Cuotas Préstamos</th>
+                                <th>% Cuotas</th>
+                                <th>% Endeudamiento Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-endeudamiento"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>2. Estado de Doble Firma en Préstamos</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Empleado</th>
+                                    <th>Tipo</th>
+                                    <th>Cuota</th>
+                                    <th>Firma Emp.</th>
+                                    <th>Firma Ger.</th>
+                                    <th>Resumen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-prestamos-firmas"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>3. Total Recaudado por Tipo de Préstamo</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo de Préstamo</th>
+                                    <th>Préstamos con Recaudo</th>
+                                    <th>Total Recaudado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-recaudo-tipo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: EMPLEADOS Y CARGOS -->
+        <section id="tab-empleados" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Registrar Nuevo Empleado</h3>
+                    <form id="form-empleado" class="form-grid">
+                        <div class="field">
+                            <label>Documento *</label>
+                            <input type="text" name="documento" required maxlength="15" placeholder="Ej. 1007007007" />
+                        </div>
+                        <div class="field">
+                            <label>Celular WhatsApp *</label>
+                            <input type="text" name="celular" required maxlength="15" placeholder="Ej. 3124567890" />
+                        </div>
+                        <div class="field">
+                            <label>Nombres *</label>
+                            <input type="text" name="nombres" required maxlength="60" />
+                        </div>
+                        <div class="field">
+                            <label>Apellidos *</label>
+                            <input type="text" name="apellidos" required maxlength="60" />
+                        </div>
+                        <div class="field">
+                            <label>Correo</label>
+                            <input type="email" name="correo" maxlength="80" />
+                        </div>
+                        <div class="field">
+                            <label>Fecha de Nacimiento *</label>
+                            <input type="date" name="fechaNacimiento" required />
+                        </div>
+                        <div class="field full">
+                            <label>Dirección</label>
+                            <input type="text" name="direccion" maxlength="120" />
+                        </div>
+                        <div class="field">
+                            <label>Cargo *</label>
+                            <select name="cargoId" id="emp-cargo-select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Salario Mensual *</label>
+                            <input type="number" step="0.01" min="1" name="salario" id="emp-salario-input" required />
+                        </div>
+                        <div class="field full actions">
+                            <button type="submit" class="btn btn-primary">Registrar Empleado</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Crear Cargo</h3>
+                    <form id="form-cargo" class="form-grid">
+                        <div class="field full">
+                            <label>Nombre del Cargo *</label>
+                            <input type="text" name="nombre" required maxlength="80"
+                                placeholder="Ej. Ingeniero DevOps" />
+                        </div>
+                        <div class="field full">
+                            <label>Salario Base *</label>
+                            <input type="number" step="0.01" min="1" name="salario" required
+                                placeholder="Ej. 4500000" />
+                        </div>
+                        <div class="field full actions">
+                            <button type="submit" class="btn btn-secondary">Guardar Cargo</button>
+                        </div>
+                    </form>
+
+                    <hr class="divider" />
+                    <h3>Catálogo de Cargos</h3>
+                    <div class="table-wrap small-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Cargo</th>
+                                    <th>Salario Base</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-cargos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h3>Listado de Empleados</h3>
+                    <div class="inline-controls">
+                        <input type="text" id="emp-buscar" placeholder="Buscar por documento o apellido..." />
+                        <label class="check-inline">
+                            <input type="checkbox" id="emp-solo-activos" /> Solo activos
+                        </label>
+                        <button class="btn btn-secondary" onclick="cargarEmpleados(true)">Buscar</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Documento</th>
+                                <th>Nombre Completo</th>
+                                <th>Celular</th>
+                                <th>Cargo</th>
+                                <th>Salario</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-empleados"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: FONDO Y AHORRO -->
+        <section id="tab-fondo" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Afiliar Empleado al Fondo</h3>
+                    <form id="form-afiliar" class="form-grid">
+                        <div class="field full">
+                            <label>Empleado Activo *</label>
+                            <select name="idEmpleado" id="afi-empleado-select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Fecha de Afiliación *</label>
+                            <input type="date" name="fechaAfiliacion" id="afi-fecha" required />
+                        </div>
+                        <div class="field">
+                            <label>Aporte Mensual *</label>
+                            <input type="number" step="0.01" min="1" name="aporteMensual" required
+                                placeholder="Ej. 250000" />
+                        </div>
+                        <div class="field full actions">
+                            <button type="submit" class="btn btn-primary">Afiliar al Fondo</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Estado de Cuenta del Afiliado</h3>
+                    <div id="estado-cuenta-box" class="empty-state">
+                        Selecciona <strong>"Estado de Cuenta"</strong> en un afiliado de la tabla inferior para ver su
+                        saldo de ahorro y préstamos vigentes.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Afiliados y Saldo de Ahorro</h3>
+                <div class="section-header">
+                    <span class="muted">Consulta los aportes y el estado de cada afiliado.</span>
+                    <button class="btn btn-secondary" type="button" onclick="cargarAfiliaciones(true)">Actualizar Afiliados</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID Afil.</th>
+                                <th>Documento</th>
+                                <th>Empleado</th>
+                                <th>Fecha Afiliación</th>
+                                <th>Aporte Mensual</th>
+                                <th>Saldo Ahorro</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-afiliaciones"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PRESTAMOS Y AMORTIZACION -->
+        <section id="tab-prestamos" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Solicitar Préstamo</h3>
+                    <form id="form-prestamo" class="form-grid">
+                        <div class="field full">
+                            <label>Empleado Afiliado *</label>
+                            <select name="idEmpleado" id="pre-empleado-select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Tipo de Préstamo *</label>
+                            <select name="idTipo" id="pre-tipo-select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Monto Solicitado *</label>
+                            <input type="number" step="0.01" min="1" name="monto" id="pre-monto" required
+                                placeholder="Ej. 5000000" />
+                        </div>
+                        <div class="field">
+                            <label>Plazo (meses) *</label>
+                            <input type="number" min="1" name="plazoMeses" id="pre-plazo" required
+                                placeholder="Ej. 24" />
+                        </div>
+                        <div class="field">
+                            <label>Descuento por Nómina (Libranza)</label>
+                            <select name="descuentaNomina">
+                                <option value="true" selected>Sí (Libranza)</option>
+                                <option value="false">No</option>
+                            </select>
+                        </div>
+                        <div class="field full actions">
+                            <button type="button" class="btn btn-secondary" onclick="simularPrestamo()">Simular Cuota y
+                                Amortización</button>
+                            <button type="submit" class="btn btn-primary">Radicar Solicitud de Préstamo</button>
+                        </div>
+                    </form>
+                    <div id="simulacion-resultado" class="info-box hidden"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Parametrización de Tipos de Préstamo</h3>
+                    <div class="table-wrap small-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Monto Máximo</th>
+                                    <th>Plazo Máx.</th>
+                                    <th>Tasa Mensual %</th>
+                                    <th>Editar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-tipos-prestamo"></tbody>
+                        </table>
+                    </div>
+                    <form id="form-tipo-prestamo" class="form-grid mt-12">
+                        <input type="hidden" name="idTipo" id="tipo-edit-id" />
+                        <div class="field">
+                            <label>Nombre</label>
+                            <input type="text" name="nombre" id="tipo-edit-nombre" required />
+                        </div>
+                        <div class="field">
+                            <label>Monto Máximo</label>
+                            <input type="number" step="0.01" name="montoMax" id="tipo-edit-monto" required />
+                        </div>
+                        <div class="field">
+                            <label>Plazo Máximo (meses)</label>
+                            <input type="number" name="plazoMax" id="tipo-edit-plazo" required />
+                        </div>
+                        <div class="field">
+                            <label>Tasa Mensual (%)</label>
+                            <input type="number" step="0.01" name="tasa" id="tipo-edit-tasa" required />
+                        </div>
+                        <div class="field full actions">
+                            <button type="submit" class="btn btn-secondary">Guardar Parámetros del Tipo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h3>Préstamos Registrados</h3>
+                    <div class="inline-controls">
+                        <select id="pre-filtro-estado" onchange="cargarPrestamos()">
+                            <option value="">Todos los estados</option>
+                            <option value="solicitado">solicitado</option>
+                            <option value="aprobado">aprobado</option>
+                            <option value="en_pago">en_pago</option>
+                            <option value="pagado">pagado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Empleado</th>
+                                <th>Tipo</th>
+                                <th>Monto</th>
+                                <th>Plazo</th>
+                                <th>Tasa</th>
+                                <th>Cuota</th>
+                                <th>Libranza</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-prestamos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FIRMAS OTP Y WHATSAPP -->
+        <section id="tab-firmas" class="tab-panel">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="section-header">
+                        <h3>Solicitudes de Firma Digital OTP</h3>
+                        <button class="btn btn-secondary" onclick="cargarFirmas(true)">Refrescar</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Firma #</th>
+                                    <th>Documento</th>
+                                    <th>Ref #</th>
+                                    <th>Firmante</th>
+                                    <th>Intentos</th>
+                                    <th>Estado</th>
+                                    <th>Validar OTP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-firmas"></tbody>
+                        </table>
+                    </div>
+
+                    <hr class="divider" />
+                    <h3>Actualizaciones de Datos con Firma Pendiente / Aplicada</h3>
+                    <div class="table-wrap small-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Empleado</th>
+                                    <th>Nuevo Celular / Dirección</th>
+                                    <th>Estado</th>
+                                    <th>Firma #</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-actualizaciones"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card whatsapp-card">
+                    <div class="section-header">
+                        <h3>Bandeja WhatsApp FEM (Simulador / Auditoría)</h3>
+                        <button class="btn btn-secondary" onclick="cargarWhatsappLog(true)">Actualizar</button>
+                    </div>
+                    <p class="muted">
+                        Aquí se muestran los códigos OTP enviados por WhatsApp en modo simulado (para pruebas y
+                        evidencias del taller).
+                        Vigencia: <strong>10 minutos</strong> | Máximo intentos: <strong>3</strong> (al 3.° fallo se
+                        reenvía un nuevo OTP).
+                    </p>
+                    <div id="whatsapp-feed" class="whatsapp-feed"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: NOMINA Y REPORTES -->
+        <section id="tab-nomina" class="tab-panel">
+            <div class="card">
+                <div class="section-header">
+                    <h3>Descuentos por Nómina del Período</h3>
+                    <div class="inline-controls">
+                        <label>Período (AAAA-MM):</label>
+                        <input type="text" id="nomina-periodo" value="2026-11" pattern="\d{4}-\d{2}"
+                            style="width:110px" />
+                        <button class="btn btn-secondary" onclick="consultarNomina()">Ver Reporte</button>
+                        <button class="btn btn-primary" onclick="generarNomina()">Generar Descuentos</button>
+                    </div>
+                </div>
+                <div id="nomina-resumen" class="kpi-grid"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Documento</th>
+                                <th>Empleado</th>
+                                <th>Aporte al Fondo</th>
+                                <th>Cuotas Préstamos</th>
+                                <th>Total Descuento Período</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-nomina-empleado"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Reporte de Préstamos por Tipo y Estado</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo de Préstamo</th>
+                                <th>Estado</th>
+                                <th>Cantidad</th>
+                                <th>Total Monto</th>
+                                <th>Total Cuotas Mensuales</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-reporte-tipo-estado"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL GENERAL -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalle</h3>
+                <button class="btn-close" onclick="cerrarModal()">×</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="/app.js?v=20261210-polished-1"></script>
+</body>
+
+</html>

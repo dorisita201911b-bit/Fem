@@ -1,0 +1,39 @@
+server:
+  port: ${FIRMAS_PORT:8083}
+
+spring:
+  application:
+    name: fem-firmas-service
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:fem}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+
+fem:
+  otp:
+    expiracion-minutos: ${OTP_EXPIRATION_MINUTES:10}
+    max-intentos: ${OTP_MAX_ATTEMPTS:3}
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:simulated} # simulated | callmebot | meta | twilio
+    callmebot:
+      api-key: ${CALLMEBOT_API_KEY:}
+    meta:
+      phone-number-id: ${META_PHONE_NUMBER_ID:}
+      token: ${META_WHATSAPP_TOKEN:}
+    twilio:
+      account-sid: ${TWILIO_ACCOUNT_SID:}
+      auth-token: ${TWILIO_AUTH_TOKEN:}
+      from-number: ${TWILIO_WHATSAPP_FROM:whatsapp:+14155238886}
+  services:
+    empleados-url: ${EMPLEADOS_SERVICE_URL:http://localhost:8081}
+    prestamos-url: ${PRESTAMOS_SERVICE_URL:http://localhost:8082}

@@ -1,0 +1,16 @@
+server:
+  port: ${PORTAL_PORT:8090}
+
+spring:
+  application:
+    name: fem-portal-web
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+fem:
+  services:
+    empleados-url: ${EMPLEADOS_SERVICE_URL:http://localhost:8081}
+    prestamos-url: ${PRESTAMOS_SERVICE_URL:http://localhost:8082}
+    firmas-url: ${FIRMAS_SERVICE_URL:http://localhost:8083}

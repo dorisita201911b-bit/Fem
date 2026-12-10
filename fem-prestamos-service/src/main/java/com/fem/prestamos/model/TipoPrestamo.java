@@ -1,0 +1,66 @@
+package com.fem.prestamos.model;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "tipo_prestamo")
+public class TipoPrestamo {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_tipo")
+    private Integer idTipo;
+
+    @Column(name = "nombre", nullable = false, unique = true, length = 30)
+    private String nombre;
+
+    @Column(name = "monto_max", nullable = false, precision = 12, scale = 2)
+    private BigDecimal montoMax;
+
+    @Column(name = "plazo_max", nullable = false)
+    private Integer plazoMax;
+
+    @Column(name = "tasa", nullable = false, precision = 5, scale = 2)
+    private BigDecimal tasa;
+
+    public Integer getIdTipo() {
+        return idTipo;
+    }
+
+    public void setIdTipo(Integer idTipo) {
+        this.idTipo = idTipo;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public BigDecimal getMontoMax() {
+        return montoMax;
+    }
+
+    public void setMontoMax(BigDecimal montoMax) {
+        this.montoMax = montoMax;
+    }
+
+    public Integer getPlazoMax() {
+        return plazoMax;
+    }
+
+    public void setPlazoMax(Integer plazoMax) {
+        this.plazoMax = plazoMax;
+    }
+
+    public BigDecimal getTasa() {
+        return tasa;
+    }
+
+    public void setTasa(BigDecimal tasa) {
+        this.tasa = tasa;
+    }
+}
